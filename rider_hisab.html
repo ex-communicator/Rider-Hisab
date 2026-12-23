@@ -276,7 +276,6 @@ function autoArea(name){
 }
 function updateCard(){
   var f=fare();
-  $('tKm').value=trip.km?String(trip.km):$('tKm').value;
   $('fromName').textContent=trip.fromName||'এখনো নেওয়া হয়নি';
   $('pcFrom').textContent=trip.fromName||'—';
   $('pcTo').textContent=trip.toName||'—';
@@ -318,6 +317,7 @@ function route(){
     var rt=d.routes[0];
     trip.km=Math.round(rt.distance/100)/10;
     trip.mins=Math.round(rt.duration/60);
+    $('tKm').value=String(trip.km);
     if(map&&rt.geometry){routeLine=L.geoJSON(rt.geometry).addTo(map);map.fitBounds(routeLine.getBounds(),{padding:[20,20]})}
     setStatus('দূরত্ব পাওয়া গেছে।');
     updateCard();
