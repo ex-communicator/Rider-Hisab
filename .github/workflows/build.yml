@@ -9,11 +9,12 @@ jobs:
       - uses: actions/checkout@v4
       - name: Arrange folders
         run: |
-          mkdir -p app/src/main/java/com/riderhisab/app app/src/main/assets app/src/main/res/values
+          mkdir -p app/src/main/java/com/riderhisab/app app/src/main/assets app/src/main/res/values app/src/main/res/drawable
           mv app-build.gradle app/build.gradle
           mv AndroidManifest.xml app/src/main/
           mv MainActivity.java app/src/main/java/com/riderhisab/app/
           mv styles.xml app/src/main/res/values/
+          mv ic_launcher.xml app/src/main/res/drawable/
           mv rider_hisab.html app/src/main/assets/
       - uses: actions/setup-java@v4
         with:

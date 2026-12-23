@@ -3,64 +3,162 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
-<meta name="theme-color" content="#176b55">
+<meta name="theme-color" content="#0b5a43">
 <title>রাইডার হিসাব</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f7f6;color:#1d2b27;font-family:Arial,"Noto Sans Bengali",sans-serif;font-size:15px}
-header{background:#176b55;color:#fff;padding:18px 16px 20px;border-radius:0 0 20px 20px}
-header h1{font-size:22px;margin:0 0 5px}header p{margin:0;color:#d9eee7;font-size:13px}
+*{box-sizing:border-box}
+body{margin:0;background:#f3f6f4;color:#14231d;font-family:Arial,"Noto Sans Bengali",sans-serif;font-size:15px}
+header{background:#0b5a43;color:#fff;padding:16px;border-radius:0 0 20px 20px;display:flex;gap:12px;align-items:center}
+header h1{font-size:21px;margin:0 0 3px}
+header p{margin:0;color:#cfe6dc;font-size:12px}
 main{max-width:720px;margin:0 auto;padding:14px}
 .nav{display:flex;gap:7px;overflow-x:auto;margin:0 0 14px;padding-bottom:3px}
-.nav button{white-space:nowrap;border:0;border-radius:10px;padding:10px 13px;background:#e3ece8;color:#245344;font-weight:bold}
-.nav button.active{background:#176b55;color:white}
+.nav button{white-space:nowrap;border:0;border-radius:10px;padding:10px 13px;background:#e1ebe6;color:#0b5a43;font-weight:bold}
+.nav button.active{background:#0b5a43;color:#fff}
 .panel{display:none}.panel.active{display:block}
-.card{background:#fff;border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(22,62,48,.06)}
+.card{background:#fff;border-radius:15px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px rgba(11,90,67,.06)}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
-.metric{background:#f0f6f3;border-radius:12px;padding:12px}.metric small{display:block;color:#64766f;margin-bottom:7px}.metric strong{font-size:19px;color:#176b55}
-h2{font-size:17px;margin:0 0 13px}label{display:block;font-size:13px;color:#53665e;margin:10px 0 5px}
-input,select{width:100%;padding:11px;border:1px solid #d8e2dd;border-radius:9px;background:#fff;color:#1d2b27;font-size:15px;min-height:42px}
+.metric{background:#eef5f1;border-radius:12px;padding:12px}
+.metric small{display:block;color:#5d6f67;margin-bottom:7px}
+.metric strong{font-size:19px;color:#0b5a43}
+h2{font-size:17px;margin:0 0 12px}
+label{display:block;font-size:13px;color:#4f625a;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid #d3ddd8;border-radius:9px;background:#fff;color:#14231d;font:inherit;min-height:42px}
+textarea{min-height:110px;resize:vertical}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button.primary{width:100%;border:0;border-radius:10px;background:#176b55;color:#fff;padding:12px;font-size:15px;font-weight:bold;margin-top:13px}
-button.secondary{border:0;border-radius:8px;background:#e8f1ed;color:#176b55;padding:8px 10px}
-.item{border-top:1px solid #edf1ef;padding:10px 0;font-size:14px}.item:first-child{border-top:0}.muted{color:#708078;font-size:12px}
-.amount{font-weight:bold;color:#176b55}.danger{color:#b54b42}.inline{display:flex;justify-content:space-between;gap:8px;align-items:center}
-footer{text-align:center;color:#84928c;font-size:11px;padding:16px}
+.row3{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+button{font:inherit}
+button.primary{width:100%;border:0;border-radius:10px;background:#0b5a43;color:#fff;padding:12px;font-size:15px;font-weight:bold;margin-top:12px}
+button.gold{width:100%;border:0;border-radius:10px;background:#f2c14e;color:#2b1f00;padding:12px;font-size:15px;font-weight:bold;margin-top:8px}
+button.secondary{border:0;border-radius:9px;background:#e1ebe6;color:#0b5a43;padding:10px 12px;font-weight:bold}
+button.del{border:0;background:none;color:#b54b42;padding:4px 0;font-size:12px;margin-top:4px;text-decoration:underline}
+.item{border-top:1px solid #edf1ef;padding:10px 0;font-size:14px}
+.item:first-child{border-top:0}
+.muted{color:#6d7f77;font-size:12px}
+.amount{font-weight:bold;color:#0b5a43}
+.danger{color:#b54b42;font-weight:bold}
+.inline{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#map{height:240px;border-radius:12px;margin-top:10px;background:#e7eee9}
+.res button{display:block;width:100%;text-align:left;background:#eef5f1;color:#14231d;font-weight:normal;font-size:13px;margin-top:6px;border-radius:9px;padding:9px}
+.status{font-size:13px;color:#8a5a00;min-height:18px;margin:8px 0 0}
+.check{display:flex;gap:8px;align-items:center;margin:10px 0 0;font-size:14px}
+.check input{width:auto;min-height:0}
+.pcard{border:1px solid #f2c14e;border-radius:14px;padding:14px;background:#fffdf5}
+.pc-title{font-weight:bold;color:#0b5a43;margin-bottom:8px}
+.pc-row{display:flex;justify-content:space-between;gap:8px;font-size:14px;padding:5px 0;border-top:1px dashed #eadfb8}
+.pc-row span{color:#5d6f67}
+.pc-total{display:flex;justify-content:space-between;align-items:center;margin-top:8px;padding-top:10px;border-top:2px solid #f2c14e}
+.pc-total b{font-size:28px;color:#0b5a43}
+details{background:#fff;border-radius:15px;padding:14px;margin-top:12px}
+summary{font-weight:bold;color:#0b5a43;cursor:pointer}
+footer{text-align:center;color:#7d8c85;font-size:11px;padding:16px}
 @media(min-width:560px){.grid{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
-<header><h1>🏍️ রাইডার হিসাব</h1><p>দৈনিক আয়, কমিশন, খরচ ও লাভ—সব এক জায়গায়</p></header>
+<header>
+<svg viewBox="0 0 100 100" width="46" height="46" aria-hidden="true">
+<rect width="100" height="100" rx="24" fill="#f2c14e"/>
+<g stroke="#0b5a43" stroke-width="5" stroke-linecap="round"><path d="M16 38H32M12 52H30M18 66H32"/></g>
+<path d="M50 26V74M42 36H62Q72 36 72 45Q72 54 62 54H44M44 64H62" fill="none" stroke="#0b5a43" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<div><h1>রাইডার হিসাব</h1><p>দৈনিক আয়, খরচ, ভাড়া ও লাভ — সব এক জায়গায়</p></div>
+</header>
 <main>
 <div class="nav">
 <button class="active" data-tab="home">ড্যাশবোর্ড</button>
-<button data-tab="income">আয় যোগ</button>
+<button data-tab="fare">ভাড়া</button>
+<button data-tab="income">আয় যোগ</button>
 <button data-tab="expense">খরচ যোগ</button>
+<button data-tab="note">নোট</button>
 <button data-tab="report">রিপোর্ট</button>
 </div>
+
 <section id="home" class="panel active">
 <div class="card">
-<div class="inline"><h2>আজকের সারাংশ</h2><input id="dashDate" type="date" style="width:auto" /></div>
+<div class="inline"><h2>আজকের সারাংশ</h2><input id="dashDate" type="date" style="width:auto;min-height:36px"></div>
 <div class="grid">
-<div class="metric"><small>মোট ইনকাম</small><strong id="grossToday">৳০</strong></div>
-<div class="metric"><small>কমিশন</small><strong id="commissionToday">৳০</strong></div>
-<div class="metric"><small>খরচ</small><strong id="expenseToday">৳০</strong></div>
-<div class="metric"><small>নিট লাভ</small><strong id="profitToday">৳০</strong></div>
-<div class="metric"><small>রাইড সংখ্যা</small><strong id="ridesToday">০</strong></div>
-<div class="metric"><small>দূরত্ব</small><strong id="kmToday">০ কিমি</strong></div>
+<div class="metric"><small>মোট ইনকাম</small><strong id="grossToday">৳0</strong></div>
+<div class="metric"><small>কমিশন</small><strong id="commissionToday">৳0</strong></div>
+<div class="metric"><small>খরচ</small><strong id="expenseToday">৳0</strong></div>
+<div class="metric"><small>নিট লাভ</small><strong id="profitToday">৳0</strong></div>
+<div class="metric"><small>রাইড সংখ্যা</small><strong id="ridesToday">0</strong></div>
+<div class="metric"><small>দূরত্ব</small><strong id="kmToday">0 কিমি</strong></div>
 </div></div>
-<div class="card"><h2>আজকের প্ল্যাটফর্মভিত্তিক আয়</h2><div id="platformToday" class="muted">এখনো কোনো আয় যোগ করা হয়নি।</div></div>
-<div class="card"><h2>আজকের খরচের তালিকা</h2><div id="expenseTodayList" class="muted">এখনো কোনো খরচ যোগ করা হয়নি।</div></div>
+<div class="card"><h2>আজকের প্ল্যাটফর্মভিত্তিক আয়</h2><div id="platformToday" class="muted"></div></div>
+<div class="card"><h2>আজকের খরচের তালিকা</h2><div id="expenseTodayList" class="muted"></div></div>
 </section>
+
+<section id="fare" class="panel">
+<div class="card">
+<h2>ভাড়া হিসাব</h2>
+<label>পিকআপ (আপনার জায়গা)</label>
+<div class="row3"><div id="fromName" class="muted" style="font-size:13px">এখনো নেওয়া হয়নি</div><button class="secondary" id="locate">📍 আমার লোকেশন</button></div>
+<label>ড্রপ জায়গা খুঁজুন</label>
+<div class="row3"><input id="q" placeholder="যেমন Mirpur 10"><button class="secondary" id="search">খুঁজুন</button></div>
+<div id="results" class="res"></div>
+<div id="map"></div>
+<div class="status" id="status">খুঁজে না পেলে ম্যাপে ট্যাপ করে ড্রপ দিন।</div>
+</div>
+
+<div class="card">
+<div class="row">
+<div><label>দূরত্ব (কিমি)</label><input id="tKm" type="number" inputmode="decimal" min="0" step="0.1" value="0"></div>
+<div><label>টোল (৳)</label><input id="tToll" type="number" inputmode="decimal" min="0" step="1" value="0"></div>
+</div>
+<label>এলাকা (রেট)</label>
+<select id="tArea"></select>
+<label class="check"><input type="checkbox" id="tJam"> জ্যাম বেশি</label>
+<label class="check"><input type="checkbox" id="tHard"> ফিরতি ট্রিপ পাওয়া কঠিন</label>
+</div>
+
+<div class="card pcard" id="passenger">
+<div class="pc-title">আপনার যাত্রা</div>
+<div class="pc-row"><span>পিকআপ</span><b id="pcFrom">—</b></div>
+<div class="pc-row"><span>ড্রপ</span><b id="pcTo">—</b></div>
+<div class="pc-row"><span>দূরত্ব</span><b id="pcKm">—</b></div>
+<div class="pc-row"><span>সময়</span><b id="pcTime">—</b></div>
+<div class="pc-row"><span>রাস্তা</span><b id="pcRoad">—</b></div>
+<div class="pc-row"><span>ভাড়ার হিসাব</span><b id="pcCalc">—</b></div>
+<div class="pc-row"><span>টোল</span><b id="pcToll">—</b></div>
+<div class="pc-total"><span>মোট ভাড়া</span><b id="pcTotal">৳0</b></div>
+</div>
+
+<div class="card">
+<button class="gold" id="saveTrip">ট্রিপ হিসাবে যোগ করো</button>
+<button class="secondary" id="resetTrip" style="width:100%;margin-top:8px">নতুন ট্রিপ</button>
+</div>
+
+<details>
+<summary>⚙️ রেট সেটিং</summary>
+<div class="row" style="margin-top:8px">
+<div><label>সাধারণ রেট (৳/কিমি)</label><input id="sBase" type="number" inputmode="decimal" min="0"></div>
+<div><label>সর্বনিম্ন ভাড়া (৳)</label><input id="sMin" type="number" inputmode="decimal" min="0"></div>
+</div>
+<div class="row">
+<div><label>জ্যামে বাড়তি (৳/কিমি)</label><input id="sJam" type="number" inputmode="decimal" min="0"></div>
+<div><label>ফিরতি কঠিনে বাড়তি (৳/কিমি)</label><input id="sHard" type="number" inputmode="decimal" min="0"></div>
+</div>
+<label>এলাকা অনুযায়ী রেট</label>
+<div id="areaList"></div>
+<div class="row3" style="margin-top:8px"><input id="newName" placeholder="এলাকার নাম"><input id="newRate" type="number" inputmode="decimal" placeholder="রেট"></div>
+<button class="secondary" id="addArea" style="width:100%;margin-top:8px">+ এলাকা যোগ করো</button>
+</details>
+</section>
+
 <section id="income" class="panel">
-<div class="card"><h2>আয়ের তথ্য যোগ করো</h2>
+<div class="card"><h2>আয়ের তথ্য যোগ করো</h2>
 <label>তারিখ</label><input type="date" id="incomeDate">
-<label>প্ল্যাটফর্ম</label><select id="platform"><option>Pathao</option><option>Uber</option><option>inDrive</option><option>Arohon</option><option>GariBook</option><option>ক্ষ্যাপ</option><option>Others</option></select>
+<label>প্ল্যাটফর্ম</label><select id="platform"><option>নিজের ভাড়া</option><option>Pathao</option><option>Uber</option><option>inDrive</option><option>Arohon</option><option>GariBook</option><option>ক্ষ্যাপ</option><option>Others</option></select>
 <div class="row"><div><label>মোট রাইড ইনকাম (৳)</label><input type="number" id="gross" min="0" step="0.01" placeholder="যেমন ২০০০"></div><div><label>কমিশন ধরন</label><select id="commType"><option value="percent">শতাংশ (%)</option><option value="amount">টাকা (৳)</option></select></div></div>
 <div class="row"><div><label>কমিশন</label><input type="number" id="comm" min="0" step="0.01" placeholder="যেমন ১৫"></div><div><label>রাইড সংখ্যা</label><input type="number" id="rides" min="0" step="1" value="0"></div></div>
 <label>মোট দূরত্ব (কিলোমিটার)</label><input type="number" id="km" min="0" step="0.1" value="0">
-<button class="primary" id="saveIncome">আয় সংরক্ষণ করো</button>
-</div><div class="card"><h2>সাম্প্রতিক আয়ের এন্ট্রি</h2><div id="incomeList" class="muted">কোনো এন্ট্রি নেই।</div></div>
+<button class="primary" id="saveIncome">আয় সংরক্ষণ করো</button>
+</div>
+<div class="card"><h2>সাম্প্রতিক আয়ের এন্ট্রি</h2><div id="incomeList" class="muted"></div></div>
 </section>
+
 <section id="expense" class="panel">
 <div class="card"><h2>খরচ যোগ করো</h2>
 <label>তারিখ</label><input type="date" id="expenseDate">
@@ -68,63 +166,360 @@ footer{text-align:center;color:#84928c;font-size:11px;padding:16px}
 <label>টাকার পরিমাণ (৳)</label><input type="number" id="expenseAmount" min="0" step="0.01" placeholder="যেমন ৩০০">
 <label>বিবরণ (ঐচ্ছিক)</label><input type="text" id="expenseNote" placeholder="যেমন অকটেন / দুপুরের খাবার">
 <button class="primary" id="saveExpense">খরচ সংরক্ষণ করো</button>
-</div><div class="card"><h2>সাম্প্রতিক খরচের এন্ট্রি</h2><div id="expenseList" class="muted">কোনো এন্ট্রি নেই।</div></div>
+</div>
+<div class="card"><h2>সাম্প্রতিক খরচের এন্ট্রি</h2><div id="expenseList" class="muted"></div></div>
 </section>
+
+<section id="note" class="panel">
+<div class="card"><h2>নোট</h2>
+<label>যা মনে রাখতে চান লিখুন</label>
+<textarea id="noteText" placeholder="যেমন: কাল মেকানিককে বলতে হবে"></textarea>
+<button class="primary" id="saveNote">নোট সেভ করো</button>
+</div>
+<div class="card"><h2>আগের নোট</h2><div id="noteList" class="muted"></div></div>
+</section>
+
 <section id="report" class="panel">
 <div class="card"><h2>মাসিক রিপোর্ট</h2><label>মাস নির্বাচন</label><input type="month" id="reportMonth">
 <div class="grid" style="margin-top:12px">
-<div class="metric"><small>মোট ইনকাম</small><strong id="rGross">৳০</strong></div>
-<div class="metric"><small>মোট কমিশন</small><strong id="rComm">৳০</strong></div>
-<div class="metric"><small>মোট খরচ</small><strong id="rExpense">৳০</strong></div>
-<div class="metric"><small>নিট লাভ</small><strong id="rProfit">৳০</strong></div>
-<div class="metric"><small>মোট রাইড</small><strong id="rRides">০</strong></div>
-<div class="metric"><small>মোট দূরত্ব</small><strong id="rKm">০ কিমি</strong></div>
+<div class="metric"><small>মোট ইনকাম</small><strong id="rGross">৳0</strong></div>
+<div class="metric"><small>মোট কমিশন</small><strong id="rComm">৳0</strong></div>
+<div class="metric"><small>মোট খরচ</small><strong id="rExpense">৳0</strong></div>
+<div class="metric"><small>নিট লাভ</small><strong id="rProfit">৳0</strong></div>
+<div class="metric"><small>মোট রাইড</small><strong id="rRides">0</strong></div>
+<div class="metric"><small>মোট দূরত্ব</small><strong id="rKm">0 কিমি</strong></div>
 </div></div>
-<div class="card"><h2>প্ল্যাটফর্ম অনুযায়ী মোট ইনকাম</h2><div id="reportPlatforms" class="muted"></div></div>
-<div class="card"><h2>খরচের ধরন অনুযায়ী</h2><div id="reportExpenses" class="muted"></div></div>
-<div class="card"><h2>ডেটা ব্যাকআপ</h2><p class="muted">ডেটা এই ডিভাইসের ব্রাউজারে সেভ থাকবে। ব্যাকআপ ফাইল ডাউনলোড করে নিরাপদে রাখো।</p><button class="primary" id="exportData">ব্যাকআপ ডাউনলোড</button><label>ব্যাকআপ ফিরিয়ে আনো</label><input type="file" id="importData" accept=".json,application/json"></div>
+<div class="card"><h2>প্ল্যাটফর্ম অনুযায়ী মোট ইনকাম</h2><div id="reportPlatforms" class="muted"></div></div>
+<div class="card"><h2>খরচের ধরন অনুযায়ী</h2><div id="reportExpenses" class="muted"></div></div>
+<div class="card"><h2>ডেটা ব্যাকআপ</h2>
+<p class="muted">ডেটা এই ডিভাইসের ব্রাউজারে সেভ থাকে। ব্যাকআপ ফাইল ডাউনলোড করে নিরাপদে রাখুন।</p>
+<button class="primary" id="exportData">ব্যাকআপ ডাউনলোড</button>
+<label>ব্যাকআপ ফিরিয়ে আনো</label><input type="file" id="importData" accept=".json,application/json"></div>
 </section>
 <footer>রাইডার হিসাব • ডেটা এই ডিভাইসেই সংরক্ষিত থাকে</footer>
 </main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
 <script>
 (function(){
-var incomes=[],expenses=[];
-function el(id){return document.getElementById(id)}
+var K={inc:'riderHisabIncome',exp:'riderHisabExpense',notes:'riderHisabNotes',cfg:'riderHisabCfg'};
+var incomes=[],expenses=[],notes=[];
+var cfg={base:20,min:100,jam:5,hard:5,areas:[]};
+var trip={from:null,to:null,fromName:'',toName:'',km:0,mins:0,area:-1};
+var map=null,fromMark=null,toMark=null,routeLine=null,routeNo=0;
+
+function $(id){return document.getElementById(id)}
 function today(){var d=new Date(),m=('0'+(d.getMonth()+1)).slice(-2),day=('0'+d.getDate()).slice(-2);return d.getFullYear()+'-'+m+'-'+day}
 function money(n){return '৳'+(Math.round((Number(n)||0)*100)/100).toLocaleString('en-US')}
-function num(id){return Number(el(id).value)||0}
-function save(){try{localStorage.setItem('riderHisabIncome',JSON.stringify(incomes));localStorage.setItem('riderHisabExpense',JSON.stringify(expenses))}catch(e){alert('ডেটা সেভ করা যায়নি। ব্রাউজারের স্টোরেজ খালি আছে কি না দেখো।')}}
-function load(){try{incomes=JSON.parse(localStorage.getItem('riderHisabIncome')||'[]');expenses=JSON.parse(localStorage.getItem('riderHisabExpense')||'[]')}catch(e){incomes=[];expenses=[]}}
+function num(id){return Number($(id).value)||0}
 function sum(a,k){var s=0;for(var i=0;i<a.length;i++)s+=Number(a[i][k])||0;return s}
-function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function tab(name){var ps=document.querySelectorAll('.panel'),bs=document.querySelectorAll('.nav button'),i;for(i=0;i<ps.length;i++)ps[i].className='panel'+(ps[i].id===name?' active':'');for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-tab')===name?'active':'';render()}
-var bs=document.querySelectorAll('.nav button');for(var b=0;b<bs.length;b++)bs[b].onclick=function(){tab(this.getAttribute('data-tab'))}
-function addLine(target,arr,kind){var out='',i,a;for(i=arr.length-1;i>=0&&i>=arr.length-12;i--){a=arr[i];if(kind==='in')out+='<div class="item"><div class="inline"><b>'+esc(a.platform)+'</b><span class="amount">'+money(a.gross-a.commission)+'</span></div><div class="muted">'+a.date+' • মোট '+money(a.gross)+' • কমিশন '+money(a.commission)+' • '+a.rides+' রাইড • '+a.km+' কিমি</div></div>';else out+='<div class="item"><div class="inline"><b>'+esc(a.type)+'</b><span class="danger">'+money(a.amount)+'</span></div><div class="muted">'+a.date+(a.note?' • '+esc(a.note):'')+'</div></div>'}el(target).innerHTML=out||'কোনো এন্ট্রি নেই।'}
-function render(){
-var d=el('dashDate').value||today(),ii=[],ee=[],i,a,plat={},p,exp={};
-for(i=0;i<incomes.length;i++)if(incomes[i].date===d)ii.push(incomes[i]);
-for(i=0;i<expenses.length;i++)if(expenses[i].date===d)ee.push(expenses[i]);
-var gross=sum(ii,'gross'),comm=sum(ii,'commission'),cost=sum(ee,'amount');
-el('grossToday').innerHTML=money(gross);el('commissionToday').innerHTML=money(comm);el('expenseToday').innerHTML=money(cost);el('profitToday').innerHTML=money(gross-comm-cost);el('ridesToday').innerHTML=sum(ii,'rides');el('kmToday').innerHTML=sum(ii,'km')+' কিমি';
-for(i=0;i<ii.length;i++){a=ii[i];plat[a.platform]=(plat[a.platform]||0)+a.gross-a.commission}
-var s='';for(p in plat)s+='<div class="item inline"><b>'+esc(p)+'</b><span class="amount">'+money(plat[p])+'</span></div>';el('platformToday').innerHTML=s||'আজকের জন্য কোনো আয় নেই।';
-s='';for(i=0;i<ee.length;i++)s+='<div class="item inline"><b>'+esc(ee[i].type)+'</b><span class="danger">'+money(ee[i].amount)+'</span></div>';el('expenseTodayList').innerHTML=s||'আজকের জন্য কোনো খরচ নেই।';
-addLine('incomeList',incomes,'in');addLine('expenseList',expenses,'out');
-var month=el('reportMonth').value||today().slice(0,7),mi=[],me=[];
-for(i=0;i<incomes.length;i++)if(incomes[i].date.slice(0,7)===month)mi.push(incomes[i]);
-for(i=0;i<expenses.length;i++)if(expenses[i].date.slice(0,7)===month)me.push(expenses[i]);
-var mg=sum(mi,'gross'),mc=sum(mi,'commission'),mx=sum(me,'amount');
-el('rGross').innerHTML=money(mg);el('rComm').innerHTML=money(mc);el('rExpense').innerHTML=money(mx);el('rProfit').innerHTML=money(mg-mc-mx);el('rRides').innerHTML=sum(mi,'rides');el('rKm').innerHTML=sum(mi,'km')+' কিমি';
-plat={};for(i=0;i<mi.length;i++){a=mi[i];plat[a.platform]=(plat[a.platform]||0)+a.gross-a.commission}
-s='';for(p in plat)s+='<div class="item inline"><b>'+esc(p)+'</b><span class="amount">'+money(plat[p])+'</span></div>';el('reportPlatforms').innerHTML=s||'এই মাসে কোনো আয় নেই।';
-for(i=0;i<me.length;i++){a=me[i];exp[a.type]=(exp[a.type]||0)+a.amount}s='';for(p in exp)s+='<div class="item inline"><b>'+esc(p)+'</b><span class="danger">'+money(exp[p])+'</span></div>';el('reportExpenses').innerHTML=s||'এই মাসে কোনো খরচ নেই।';
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function setStatus(t){$('status').textContent=t}
+
+function load(){
+  try{incomes=JSON.parse(localStorage.getItem(K.inc)||'[]')}catch(e){incomes=[]}
+  try{expenses=JSON.parse(localStorage.getItem(K.exp)||'[]')}catch(e){expenses=[]}
+  try{notes=JSON.parse(localStorage.getItem(K.notes)||'[]')}catch(e){notes=[]}
+  try{var c=JSON.parse(localStorage.getItem(K.cfg)||'null');if(c)for(var k in c)cfg[k]=c[k]}catch(e){}
 }
-el('saveIncome').onclick=function(){var g=num('gross'),c=num('comm'),r=num('rides'),k=num('km'),v=el('commType').value;if(!el('incomeDate').value||g<=0){alert('তারিখ ও মোট ইনকাম দাও।');return}if(c<0||r<0||k<0){alert('সঠিক পরিমাণ দাও।');return}if(v==='percent')c=g*c/100;if(c>g){alert('কমিশন মোট ইনকামের বেশি হতে পারবে না।');return}incomes.push({date:el('incomeDate').value,platform:el('platform').value,gross:g,commission:c,rides:r,km:k});save();el('gross').value='';el('comm').value='';el('rides').value='0';el('km').value='0';render();alert('আয়ের তথ্য সংরক্ষণ হয়েছে।')}
-el('saveExpense').onclick=function(){var a=num('expenseAmount');if(!el('expenseDate').value||a<=0){alert('তারিখ ও খরচের পরিমাণ দাও।');return}expenses.push({date:el('expenseDate').value,type:el('expenseType').value,amount:a,note:el('expenseNote').value});save();el('expenseAmount').value='';el('expenseNote').value='';render();alert('খরচ সংরক্ষণ হয়েছে।')}
-el('dashDate').onchange=render;el('reportMonth').onchange=render;
-el('exportData').onclick=function(){var blob=new Blob([JSON.stringify({incomes:incomes,expenses:expenses},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download='rider-hisab-backup.json';document.body.appendChild(a);a.click();document.body.removeChild(a);setTimeout(function(){URL.revokeObjectURL(u)},1000)}
-el('importData').onchange=function(){var f=this.files[0];if(!f)return;var reader=new FileReader();reader.onload=function(){try{var x=JSON.parse(reader.result);if(!x.incomes||!x.expenses)throw new Error();incomes=x.incomes;expenses=x.expenses;save();render();alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে।')}catch(e){alert('ফাইলটি সঠিক ব্যাকআপ নয়।')}};reader.readAsText(f)}
-load();el('dashDate').value=today();el('incomeDate').value=today();el('expenseDate').value=today();el('reportMonth').value=today().slice(0,7);render();
+function save(){
+  try{
+    localStorage.setItem(K.inc,JSON.stringify(incomes));
+    localStorage.setItem(K.exp,JSON.stringify(expenses));
+    localStorage.setItem(K.notes,JSON.stringify(notes));
+    localStorage.setItem(K.cfg,JSON.stringify(cfg));
+  }catch(e){alert('ডেটা সেভ করা যায়নি। ব্রাউজারের স্টোরেজ খালি আছে কি না দেখো।')}
+}
+
+function getJSON(url,cb){
+  var x=new XMLHttpRequest();
+  x.open('GET',url,true);
+  x.onreadystatechange=function(){
+    if(x.readyState!==4)return;
+    if(x.status!==200){cb(new Error('net'));return}
+    try{cb(null,JSON.parse(x.responseText))}catch(e){cb(e)}
+  };
+  x.send();
+}
+
+function tab(name){
+  var ps=document.querySelectorAll('.panel'),bs=document.querySelectorAll('.nav button'),i;
+  for(i=0;i<ps.length;i++)ps[i].className='panel'+(ps[i].id===name?' active':'');
+  for(i=0;i<bs.length;i++)bs[i].className=bs[i].getAttribute('data-tab')===name?'active':'';
+  if(name==='fare'&&map)setTimeout(function(){map.invalidateSize()},60);
+  render();
+}
+
+/* ---------- ভাড়া ---------- */
+function rate(){
+  var a=(trip.area>=0&&cfg.areas[trip.area])?Number(cfg.areas[trip.area].rate):Number(cfg.base);
+  var extra=($('tJam').checked?Number(cfg.jam):0)+($('tHard').checked?Number(cfg.hard):0);
+  return a+extra;
+}
+function fare(){
+  var r=rate(),km=Number($('tKm').value)||0,meter=Math.round(km*r),toll=Number($('tToll').value)||0;
+  var isMin=meter<Number(cfg.min),base=isMin?Number(cfg.min):meter;
+  return {km:km,rate:r,meter:meter,isMin:isMin,toll:toll,total:base+toll};
+}
+function fillAreaSelect(){
+  var sel=$('tArea'),i,o;
+  sel.innerHTML='';
+  o=document.createElement('option');o.value='-1';o.textContent='সাধারণ — '+cfg.base+' টাকা/কিমি';sel.appendChild(o);
+  for(i=0;i<cfg.areas.length;i++){o=document.createElement('option');o.value=String(i);o.textContent=cfg.areas[i].name+' — '+cfg.areas[i].rate+' টাকা/কিমি';sel.appendChild(o)}
+  sel.value=String(trip.area);
+}
+function autoArea(name){
+  var t=String(name||'').toLowerCase(),i;
+  trip.area=-1;
+  for(i=0;i<cfg.areas.length;i++)if(t.indexOf(String(cfg.areas[i].name).toLowerCase())>-1){trip.area=i;break}
+  fillAreaSelect();
+}
+function updateCard(){
+  var f=fare();
+  $('tKm').value=trip.km?String(trip.km):$('tKm').value;
+  $('fromName').textContent=trip.fromName||'এখনো নেওয়া হয়নি';
+  $('pcFrom').textContent=trip.fromName||'—';
+  $('pcTo').textContent=trip.toName||'—';
+  $('pcKm').textContent=f.km?f.km+' কিমি':'—';
+  var mins=trip.mins?Math.round(trip.mins*($('tJam').checked?1.5:1)):0;
+  $('pcTime').textContent=mins?'প্রায় '+mins+' মিনিট':'—';
+  $('pcRoad').textContent=$('tJam').checked?'জ্যাম আছে':'সাধারণ';
+  $('pcCalc').textContent=f.km?f.km+' × '+f.rate+' টাকা'+(f.isMin?' (সর্বনিম্ন '+cfg.min+')':''):'—';
+  $('pcToll').textContent=f.toll?money(f.toll):'নেই';
+  $('pcTotal').textContent=f.km?money(f.total):'৳0';
+}
+function setFrom(lat,lng,name){
+  trip.from=[lat,lng];
+  trip.fromName=name||'পিকআপ পয়েন্ট';
+  if(map){if(fromMark)map.removeLayer(fromMark);fromMark=L.circleMarker(trip.from,{radius:9,color:'#0b5a43'}).addTo(map)}
+  route();
+}
+function setDrop(lat,lng,name){
+  trip.to=[lat,lng];
+  trip.toName=name||'ড্রপ পয়েন্ট';
+  if(map){if(toMark)map.removeLayer(toMark);toMark=L.circleMarker(trip.to,{radius:9,color:'#f2c14e',fillColor:'#f2c14e',fillOpacity:1}).addTo(map)}
+  autoArea(trip.toName);
+  if(!name){
+    getJSON('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat='+lat+'&lon='+lng,function(err,d){
+      if(!err&&d&&d.display_name){trip.toName=d.display_name;autoArea(trip.toName);updateCard()}
+    });
+  }
+  route();
+}
+function route(){
+  var no=++routeNo;
+  if(routeLine&&map){map.removeLayer(routeLine);routeLine=null}
+  if(!trip.from||!trip.to){updateCard();if(trip.to&&!trip.from)setStatus('এবার পিকআপ দিন (📍 আমার লোকেশন)।');return}
+  setStatus('রাস্তার দূরত্ব বের করছি…');
+  var url='https://router.project-osrm.org/route/v1/driving/'+trip.from[1]+','+trip.from[0]+';'+trip.to[1]+','+trip.to[0]+'?overview=full&geometries=geojson';
+  getJSON(url,function(err,d){
+    if(no!==routeNo)return;
+    if(err||!d||!d.routes||!d.routes[0]){setStatus('দূরত্ব পাওয়া যায়নি — কিমি নিজে লিখুন।');updateCard();return}
+    var rt=d.routes[0];
+    trip.km=Math.round(rt.distance/100)/10;
+    trip.mins=Math.round(rt.duration/60);
+    if(map&&rt.geometry){routeLine=L.geoJSON(rt.geometry).addTo(map);map.fitBounds(routeLine.getBounds(),{padding:[20,20]})}
+    setStatus('দূরত্ব পাওয়া গেছে।');
+    updateCard();
+  });
+}
+function locate(){
+  if(!navigator.geolocation){setStatus('এই ফোনে লোকেশন পাওয়া যাচ্ছে না।');return}
+  setStatus('লোকেশন নিচ্ছি…');
+  navigator.geolocation.getCurrentPosition(function(p){
+    var lat=p.coords.latitude,lng=p.coords.longitude;
+    setFrom(lat,lng,'আমার লোকেশন');
+    if(map)map.setView([lat,lng],14);
+    getJSON('https://nominatim.openstreetmap.org/reverse?format=json&accept-language=en&lat='+lat+'&lon='+lng,function(err,d){
+      if(!err&&d&&d.display_name){trip.fromName=d.display_name;updateCard()}
+    });
+  },function(){setStatus('লোকেশন পাইনি। ফোনের GPS চালু করে অনুমতি দিন।')},{enableHighAccuracy:true,timeout:20000});
+}
+function search(){
+  var q=$('q').value.replace(/^\s+|\s+$/g,'');
+  if(!q)return;
+  setStatus('খুঁজছি…');
+  $('results').innerHTML='';
+  var near=trip.from?'&viewbox='+(trip.from[1]-0.3)+','+(trip.from[0]+0.3)+','+(trip.from[1]+0.3)+','+(trip.from[0]-0.3):'';
+  getJSON('https://nominatim.openstreetmap.org/search?format=json&limit=5&countrycodes=bd'+near+'&q='+encodeURIComponent(q),function(err,list){
+    if(err||!list){setStatus('খোঁজা যাচ্ছে না — ইন্টারনেট চেক করুন।');return}
+    setStatus(list.length?'সঠিক জায়গাটি বেছে নিন।':'পাওয়া যায়নি — ম্যাপে ট্যাপ করুন।');
+    for(var i=0;i<list.length;i++)(function(x){
+      var b=document.createElement('button');
+      b.textContent=x.display_name;
+      b.onclick=function(){$('results').innerHTML='';setDrop(Number(x.lat),Number(x.lon),x.display_name)};
+      $('results').appendChild(b);
+    })(list[i]);
+  });
+}
+function resetTrip(){
+  trip={from:null,to:null,fromName:'',toName:'',km:0,mins:0,area:-1};
+  if(map){if(fromMark)map.removeLayer(fromMark);if(toMark)map.removeLayer(toMark);if(routeLine)map.removeLayer(routeLine);fromMark=toMark=routeLine=null}
+  $('results').innerHTML='';$('q').value='';$('tKm').value='0';$('tToll').value='0';
+  $('tJam').checked=false;$('tHard').checked=false;
+  fillAreaSelect();setStatus('খুঁজে না পেলে ম্যাপে ট্যাপ করে ড্রপ দিন।');updateCard();
+}
+function saveTrip(){
+  var f=fare();
+  if(!trip.from||!trip.to||!(f.km>0)){alert('পিকআপ, ড্রপ আর দূরত্ব দিন।');return}
+  incomes.push({date:today(),platform:'নিজের ভাড়া',gross:f.total,commission:0,rides:1,km:f.km,note:(trip.fromName||'')+' → '+(trip.toName||'')});
+  save();resetTrip();render();alert('ট্রিপ সেভ হয়েছে: '+money(f.total));
+}
+
+/* ---------- রেট সেটিং ---------- */
+function fillSettings(){
+  $('sBase').value=cfg.base;$('sMin').value=cfg.min;$('sJam').value=cfg.jam;$('sHard').value=cfg.hard;
+  var s='',i;
+  for(i=0;i<cfg.areas.length;i++)s+='<div class="item inline"><span>'+esc(cfg.areas[i].name)+'</span><span><b class="amount">'+esc(cfg.areas[i].rate)+' ৳</b> <button class="del" data-kind="area" data-i="'+i+'">মুছুন</button></span></div>';
+  $('areaList').innerHTML=s||'<div class="muted">কোনো এলাকা নেই।</div>';
+  fillAreaSelect();
+}
+
+/* ---------- তালিকা ---------- */
+function listHTML(arr,kind){
+  var out='',i,a;
+  for(i=arr.length-1;i>=0&&i>=arr.length-30;i--){
+    a=arr[i];
+    if(kind==='in')out+='<div class="item"><div class="inline"><b>'+esc(a.platform)+'</b><span class="amount">'+money(a.gross-a.commission)+'</span></div><div class="muted">'+esc(a.date)+' • মোট '+money(a.gross)+' • কমিশন '+money(a.commission)+' • '+esc(a.rides)+' রাইড • '+esc(a.km)+' কিমি'+(a.note?' • '+esc(a.note):'')+'</div><button class="del" data-kind="in" data-i="'+i+'">মুছুন</button></div>';
+    else out+='<div class="item"><div class="inline"><b>'+esc(a.type)+'</b><span class="danger">'+money(a.amount)+'</span></div><div class="muted">'+esc(a.date)+(a.note?' • '+esc(a.note):'')+'</div><button class="del" data-kind="exp" data-i="'+i+'">মুছুন</button></div>';
+  }
+  return out;
+}
+function noteHTML(){
+  var out='',i;
+  for(i=notes.length-1;i>=0&&i>=notes.length-30;i--)out+='<div class="item"><div class="muted">'+esc(notes[i].date)+'</div><div style="white-space:pre-wrap">'+esc(notes[i].text)+'</div><button class="del" data-kind="note" data-i="'+i+'">মুছুন</button></div>';
+  return out;
+}
+function breakdown(arr,key,isMoney,target){
+  var m={},p,s='';
+  for(var i=0;i<arr.length;i++){var k=arr[i][key[0]];m[k]=(m[k]||0)+key[1](arr[i])}
+  for(p in m)s+='<div class="item inline"><b>'+esc(p)+'</b><span class="'+(isMoney?'amount':'danger')+'">'+money(m[p])+'</span></div>';
+  return s;
+}
+
+/* ---------- সামারি ও রিপোর্ট ---------- */
+function render(){
+  var d=$('dashDate').value||today(),ii=[],ee=[],i,a;
+  for(i=0;i<incomes.length;i++)if(incomes[i].date===d)ii.push(incomes[i]);
+  for(i=0;i<expenses.length;i++)if(expenses[i].date===d)ee.push(expenses[i]);
+  var gross=sum(ii,'gross'),comm=sum(ii,'commission'),cost=sum(ee,'amount');
+  $('grossToday').textContent=money(gross);$('commissionToday').textContent=money(comm);
+  $('expenseToday').textContent=money(cost);$('profitToday').textContent=money(gross-comm-cost);
+  $('ridesToday').textContent=sum(ii,'rides');$('kmToday').textContent=sum(ii,'km')+' কিমি';
+  $('platformToday').innerHTML=ii.length?breakdown(ii,['platform',function(x){return x.gross-x.commission}],true):'আজকের জন্য কোনো আয় নেই।';
+  $('expenseTodayList').innerHTML=ee.length?ee.map(function(x){return '<div class="item inline"><b>'+esc(x.type)+'</b><span class="danger">'+money(x.amount)+'</span></div>'}).join(''):'আজকের জন্য কোনো খরচ নেই।';
+  $('incomeList').innerHTML=listHTML(incomes,'in')||'কোনো এন্ট্রি নেই।';
+  $('expenseList').innerHTML=listHTML(expenses,'exp')||'কোনো এন্ট্রি নেই।';
+  $('noteList').innerHTML=noteHTML()||'কোনো নোট নেই।';
+
+  var month=$('reportMonth').value||today().slice(0,7),mi=[],me=[];
+  for(i=0;i<incomes.length;i++)if(incomes[i].date.slice(0,7)===month)mi.push(incomes[i]);
+  for(i=0;i<expenses.length;i++)if(expenses[i].date.slice(0,7)===month)me.push(expenses[i]);
+  var mg=sum(mi,'gross'),mc=sum(mi,'commission'),mx=sum(me,'amount');
+  $('rGross').textContent=money(mg);$('rComm').textContent=money(mc);$('rExpense').textContent=money(mx);
+  $('rProfit').textContent=money(mg-mc-mx);$('rRides').textContent=sum(mi,'rides');$('rKm').textContent=sum(mi,'km')+' কিমি';
+  $('reportPlatforms').innerHTML=mi.length?breakdown(mi,['platform',function(x){return x.gross-x.commission}],true):'এই মাসে কোনো আয় নেই।';
+  $('reportExpenses').innerHTML=me.length?breakdown(me,['type',function(x){return x.amount}],false):'এই মাসে কোনো খরচ নেই।';
+}
+
+/* ---------- ইভেন্ট ---------- */
+var bs=document.querySelectorAll('.nav button');
+for(var b=0;b<bs.length;b++)bs[b].onclick=function(){tab(this.getAttribute('data-tab'))};
+
+document.addEventListener('click',function(e){
+  var t=e.target;
+  if(!t||t.className!=='del')return;
+  var kind=t.getAttribute('data-kind'),i=Number(t.getAttribute('data-i'));
+  if(!confirm('এই এন্ট্রিটি মুছবেন?'))return;
+  if(kind==='in')incomes.splice(i,1);
+  else if(kind==='exp')expenses.splice(i,1);
+  else if(kind==='note')notes.splice(i,1);
+  else if(kind==='area'){cfg.areas.splice(i,1);trip.area=-1}
+  save();fillSettings();render();updateCard();
+});
+
+if(window.L){
+  map=L.map('map').setView([23.78,90.40],12);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap'}).addTo(map);
+  map.on('click',function(e){
+    if(!trip.from){setStatus('আগে পিকআপ দিন, তারপর ড্রপ ট্যাপ করুন।');return}
+    setDrop(e.latlng.lat,e.latlng.lng,'');
+  });
+} else {
+  $('map').style.display='none';
+  setStatus('ম্যাপ লোড হয়নি — ইন্টারনেট চেক করুন। জায়গা খুঁজে দিতে পারবেন।');
+}
+
+$('locate').onclick=locate;
+$('search').onclick=search;
+$('q').onkeydown=function(e){if(e.keyCode===13||e.key==='Enter')search()};
+$('tArea').onchange=function(){trip.area=Number(this.value);updateCard()};
+$('tKm').oninput=updateCard;
+$('tToll').oninput=updateCard;
+$('tJam').onchange=updateCard;
+$('tHard').onchange=updateCard;
+$('saveTrip').onclick=saveTrip;
+$('resetTrip').onclick=resetTrip;
+
+function bindSetting(id,key){
+  $(id).onchange=function(){var v=Number(this.value);if(v>=0&&this.value!==''){cfg[key]=v;save();updateCard()}};
+}
+bindSetting('sBase','base');bindSetting('sMin','min');bindSetting('sJam','jam');bindSetting('sHard','hard');
+$('addArea').onclick=function(){
+  var name=$('newName').value.replace(/^\s+|\s+$/g,''),rate=Number($('newRate').value);
+  if(!name||!(rate>0)){alert('এলাকার নাম আর রেট দুটোই দিন।');return}
+  cfg.areas.push({name:name,rate:rate});save();
+  $('newName').value='';$('newRate').value='';fillSettings();
+};
+
+$('saveIncome').onclick=function(){
+  var g=num('gross'),c=num('comm'),r=num('rides'),k=num('km'),v=$('commType').value;
+  if(!$('incomeDate').value||g<=0){alert('তারিখ ও মোট ইনকাম দিন।');return}
+  if(c<0||r<0||k<0){alert('সঠিক পরিমাণ দিন।');return}
+  if(v==='percent')c=g*c/100;
+  if(c>g){alert('কমিশন মোট ইনকামের বেশি হতে পারবে না।');return}
+  incomes.push({date:$('incomeDate').value,platform:$('platform').value,gross:g,commission:c,rides:r,km:k});
+  save();$('gross').value='';$('comm').value='';$('rides').value='0';$('km').value='0';render();alert('আয়ের তথ্য সংরক্ষণ হয়েছে।');
+};
+$('saveExpense').onclick=function(){
+  var a=num('expenseAmount');
+  if(!$('expenseDate').value||a<=0){alert('তারিখ ও খরচের পরিমাণ দিন।');return}
+  expenses.push({date:$('expenseDate').value,type:$('expenseType').value,amount:a,note:$('expenseNote').value});
+  save();$('expenseAmount').value='';$('expenseNote').value='';render();alert('খরচ সংরক্ষণ হয়েছে।');
+};
+$('saveNote').onclick=function(){
+  var t=$('noteText').value.replace(/^\s+|\s+$/g,'');
+  if(!t){alert('কিছু লিখুন।');return}
+  notes.push({date:today(),text:t});save();$('noteText').value='';render();
+};
+
+$('dashDate').onchange=render;
+$('reportMonth').onchange=render;
+$('exportData').onclick=function(){
+  var blob=new Blob([JSON.stringify({incomes:incomes,expenses:expenses,notes:notes,cfg:cfg},null,2)],{type:'application/json'}),u=URL.createObjectURL(blob),a=document.createElement('a');
+  a.href=u;a.download='rider-hisab-backup.json';document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(u)},1000);
+};
+$('importData').onchange=function(){
+  var f=this.files[0];if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){
+    try{
+      var x=JSON.parse(reader.result);
+      if(!x.incomes||!x.expenses)throw new Error();
+      incomes=x.incomes;expenses=x.expenses;notes=x.notes||[];
+      if(x.cfg)for(var k in x.cfg)cfg[k]=x.cfg[k];
+      save();fillSettings();render();alert('ব্যাকআপ ফিরিয়ে আনা হয়েছে।');
+    }catch(e){alert('ফাইলটি সঠিক ব্যাকআপ নয়।')}
+  };
+  reader.readAsText(f);
+};
+
+load();
+var now=today();
+$('dashDate').value=now;$('incomeDate').value=now;$('expenseDate').value=now;$('reportMonth').value=now.slice(0,7);
+fillSettings();updateCard();render();
 })();
 </script>
-</body></html>
+</body>
+</html>
